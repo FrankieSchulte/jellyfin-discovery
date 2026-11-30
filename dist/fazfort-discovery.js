@@ -1,4 +1,4 @@
-/* FazFort Discovery 0.7.7 — paste this entire file into one non-module JS Injector script. */
+/* FazFort Discovery 0.7.8 — paste this entire file into one non-module JS Injector script. */
 (() => {
   (() => {
     "use strict";
@@ -4746,11 +4746,34 @@ html:root :is(.sleekfin-menu-popup[data-fx-header-anchored="true"],.MuiPopover-p
   transform-origin:top right!important;
   animation:fx-header-fade-in 110ms ease-out both!important;
 }
+html[data-fx-header-popup-placement="above"] :is(#app-sync-play-menu,#app-remote-play-menu,.syncPlayGroupMenu) :is(.sleekfin-menu-popup,.MuiPopover-paper:not(.sleekfin-menu-host)),
+html[data-fx-header-popup-placement="above"] :is(.sleekfin-menu-popup[data-fx-header-anchored="true"],.MuiPopover-paper[data-fx-header-anchored="true"]:not(.sleekfin-menu-host),.dialog.actionSheet[data-fx-header-anchored="true"]:not(.sleekfin-menu-host)){
+  top:auto!important;
+  bottom:var(--fx-header-popup-bottom,64px)!important;
+  max-height:min(68dvh,calc(100dvh - var(--fx-header-popup-bottom,64px) - 20px))!important;
+  transform-origin:bottom right!important;
+}
 #app-user-menu:not([aria-hidden="true"]):not(.MuiModal-hidden) > .MuiPopover-paper:not(.sleekfin-menu-host),
 #app-user-menu .sleekfin-menu-popup,
 #filter-popover:not([aria-hidden="true"]):not(.MuiModal-hidden) > .MuiPopover-paper:not(.sleekfin-menu-host),
 #filter-popover .sleekfin-menu-popup{
   transform-origin:top right!important;
+}
+html[data-fx-bottom-nav="true"] #app-user-menu:not([aria-hidden="true"]):not(.MuiModal-hidden) > .MuiPopover-paper:not(.sleekfin-menu-host),
+html[data-fx-bottom-nav="true"] #app-user-menu:not([aria-hidden="true"]):not(.MuiModal-hidden) .sleekfin-menu-popup,
+#app-user-menu[data-fx-bottom-anchored="true"] > .MuiPopover-paper:not(.sleekfin-menu-host),
+#app-user-menu[data-fx-bottom-anchored="true"] .sleekfin-menu-popup{
+  position:fixed!important;
+  top:auto!important;
+  bottom:var(--fx-user-menu-bottom,64px)!important;
+  right:var(--fx-user-menu-right,12px)!important;
+  left:auto!important;
+  margin-top:0!important;
+  margin-bottom:0!important;
+  max-height:var(--fx-user-menu-max-h,calc(100dvh - 84px))!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  transform-origin:bottom right!important;
 }
 .MuiPopover-root > .MuiPopover-paper:not(.sleekfin-menu-host):not(#app-user-menu > .MuiPopover-paper):not(#library-view-menu > .MuiPopover-paper){
   overflow-x:hidden!important;
@@ -5599,12 +5622,17 @@ html[data-fx-has-subheader="true"] #searchPage#searchPage{
   display:none!important;
 }
 #searchPage#searchPage .searchFields{
+  position:relative!important;
+  z-index:2!important;
   padding:2px var(--sleekfin-page-gutter,clamp(16px,4vw,80px)) 18px!important;
   padding-inline:var(--sleekfin-page-gutter,clamp(16px,4vw,80px))!important;
   margin:0!important;
   box-sizing:border-box!important;
+  pointer-events:auto!important;
 }
 #searchPage#searchPage .searchFieldsInner{
+  position:relative!important;
+  z-index:2!important;
   display:flex!important;
   flex-direction:row!important;
   align-items:center!important;
@@ -5622,6 +5650,8 @@ html[data-fx-has-subheader="true"] #searchPage#searchPage{
   box-shadow:inset 0 1px rgba(255,255,255,.06),0 14px 34px -10px rgba(0,0,0,.6)!important;
   transition:border-color .16s ease,box-shadow .16s ease!important;
   box-sizing:border-box!important;
+  pointer-events:auto!important;
+  cursor:text!important;
 }
 #searchPage#searchPage .searchFieldsInner:focus-within{
   border-color:var(--sleekfin-accent,#e50914)!important;
@@ -7196,6 +7226,13 @@ button.fx-livetv-tab.is-active{
 
 /* Mobile Layout, Bottom Nav Priority, Scroll Restoration, Compact Cards & Detail Button Alignment */
 @media(max-width:899px){
+  /* When SleekFin docks the floating nav bar to the bottom on mobile/small viewports, prevent the empty 80px top toolbar overlay from swallowing taps on #searchPage and top controls */
+  html.sleekfin-header-mounted:not(.layout-tv) body:not(.layout-tv) [data-sleekfin-header="modern"] > [data-sleekfin-header-toolbar]{
+    pointer-events:none!important;
+  }
+  html.sleekfin-header-mounted:not(.layout-tv) body:not(.layout-tv) [data-sleekfin-header="modern"] > [data-sleekfin-header-toolbar] :is([data-sleekfin-header-proxy],[data-sleekfin-header-brand],.headerBackButton,.sleekfin-details-back){
+    pointer-events:auto!important;
+  }
   html,body{
     max-width:100%;
     overflow-x:clip;
@@ -12952,7 +12989,7 @@ html[data-fx-oscars="true"] .fx-header-overflow-menu{
     }
     function bootDiscovery(DEFAULT_CONFIG2, DISCOVERY_CSS2) {
       var _a, _b, _c, _d, _e;
-      const VERSION = "0.7.7";
+      const VERSION = "0.7.8";
       if (((_a = window.FazFortDiscovery) == null ? void 0 : _a.version) === VERSION) return;
       (_c = (_b = window.FazFortDiscovery) == null ? void 0 : _b.stop) == null ? void 0 : _c.call(_b);
       (_e = (_d = window.FazFortHomeFeed) == null ? void 0 : _d.stop) == null ? void 0 : _e.call(_d);
@@ -14073,24 +14110,64 @@ html[data-fx-oscars="true"] .fx-header-overflow-menu{
         (_g = (_f = document.documentElement.style) == null ? void 0 : _f.setProperty) == null ? void 0 : _g.call(_f, "--fx-osd-popup-right", `${rightPx}px`);
       }
       function updateHeaderPopupAnchor(anchorEl, force = false) {
-        var _a2, _b2, _c2, _d2, _e2, _f, _g, _h, _i;
+        var _a2, _b2, _c2, _d2, _e2, _f, _g, _h, _i, _j, _k, _l, _m;
         if (!anchorEl || !document.documentElement) return false;
         const r = (_a2 = anchorEl.getBoundingClientRect) == null ? void 0 : _a2.call(anchorEl);
         if (!r || r.width <= 0 && r.height <= 0) return false;
         const vw = window.innerWidth || document.documentElement.clientWidth || 1280;
         const vh = window.innerHeight || document.documentElement.clientHeight || 720;
+        const isBottom = r.top > vh * 0.5;
+        const rightPx = Math.max(12, Math.min(Math.max(12, vw - 200), Math.round(vw - r.right)));
+        if (isBottom) {
+          const bottomPx = Math.max(12, Math.min(vh - 140, Math.round(vh - r.top + 8)));
+          document.documentElement.setAttribute("data-fx-header-popup-placement", "above");
+          (_c2 = (_b2 = document.documentElement.style) == null ? void 0 : _b2.setProperty) == null ? void 0 : _c2.call(_b2, "--fx-header-popup-bottom", `${bottomPx}px`);
+          (_e2 = (_d2 = document.documentElement.style) == null ? void 0 : _d2.setProperty) == null ? void 0 : _e2.call(_d2, "--fx-header-popup-right", `${rightPx}px`);
+          return true;
+        }
+        document.documentElement.removeAttribute("data-fx-header-popup-placement");
         const topPx = Math.max(40, Math.min(vh - 140, Math.round(r.bottom + 8)));
-        const rightPx = Math.max(12, Math.min(vw - 200, Math.round(vw - r.right)));
         if (!force) {
-          const prevTop = parseInt(((_c2 = (_b2 = document.documentElement.style) == null ? void 0 : _b2.getPropertyValue) == null ? void 0 : _c2.call(_b2, "--fx-header-popup-top")) || "", 10);
-          const prevRight = parseInt(((_e2 = (_d2 = document.documentElement.style) == null ? void 0 : _d2.getPropertyValue) == null ? void 0 : _e2.call(_d2, "--fx-header-popup-right")) || "", 10);
+          const prevTop = parseInt(((_g = (_f = document.documentElement.style) == null ? void 0 : _f.getPropertyValue) == null ? void 0 : _g.call(_f, "--fx-header-popup-top")) || "", 10);
+          const prevRight = parseInt(((_i = (_h = document.documentElement.style) == null ? void 0 : _h.getPropertyValue) == null ? void 0 : _i.call(_h, "--fx-header-popup-right")) || "", 10);
           if (Number.isFinite(prevTop) && Number.isFinite(prevRight) && Math.abs(prevTop - topPx) <= 6 && Math.abs(prevRight - rightPx) <= 6) {
             return true;
           }
         }
-        (_g = (_f = document.documentElement.style) == null ? void 0 : _f.setProperty) == null ? void 0 : _g.call(_f, "--fx-header-popup-top", `${topPx}px`);
-        (_i = (_h = document.documentElement.style) == null ? void 0 : _h.setProperty) == null ? void 0 : _i.call(_h, "--fx-header-popup-right", `${rightPx}px`);
+        (_k = (_j = document.documentElement.style) == null ? void 0 : _j.setProperty) == null ? void 0 : _k.call(_j, "--fx-header-popup-top", `${topPx}px`);
+        (_m = (_l = document.documentElement.style) == null ? void 0 : _l.setProperty) == null ? void 0 : _m.call(_l, "--fx-header-popup-right", `${rightPx}px`);
         return true;
+      }
+      function syncUserMenuPosition(triggerOverride = null) {
+        var _a2, _b2, _c2, _d2, _e2, _f, _g, _h, _i, _j, _k, _l, _m;
+        const rootEl = document.documentElement;
+        if (!rootEl) return;
+        const proxy = document.querySelector("[data-sleekfin-header-proxy]");
+        const trig = ((triggerOverride == null ? void 0 : triggerOverride.isConnected) ? triggerOverride : null) || ((_a2 = proxy == null ? void 0 : proxy.querySelector) == null ? void 0 : _a2.call(proxy, 'button[data-sleekfin-header-proxy-item="jellyfin:user-menu"]')) || document.querySelector('button[aria-controls="app-user-menu"]:not(.hide), .headerUserButton:not(.hide)');
+        const vw = window.innerWidth || rootEl.clientWidth || 1280;
+        const vh = window.innerHeight || rootEl.clientHeight || 720;
+        const tr = ((_b2 = trig == null ? void 0 : trig.getBoundingClientRect) == null ? void 0 : _b2.call(trig)) || null;
+        const pr = ((_c2 = proxy == null ? void 0 : proxy.getBoundingClientRect) == null ? void 0 : _c2.call(proxy)) || null;
+        const refRect = tr && (tr.width > 0 || tr.height > 0) ? tr : pr && (pr.width > 0 || pr.height > 0) ? pr : null;
+        const isTv = rootEl.classList.contains("layout-tv") || ((_f = (_e2 = (_d2 = document.body) == null ? void 0 : _d2.classList) == null ? void 0 : _e2.contains) == null ? void 0 : _f.call(_e2, "layout-tv"));
+        const isBottom = refRect ? refRect.top > vh * 0.5 : !isTv && vw > 0 && vw <= 899;
+        setRootAttr("data-fx-bottom-nav", isBottom);
+        const userMenu = document.getElementById("app-user-menu");
+        if (isBottom) {
+          const anchorTop = refRect ? refRect.top : Math.max(80, vh - 56);
+          const anchorRight = refRect ? refRect.right : vw - 12;
+          const bottomPx = Math.max(12, Math.round(vh - anchorTop + 8));
+          const rightPx = Math.max(12, Math.min(Math.max(12, vw - 228), Math.round(vw - anchorRight)));
+          const maxH = Math.max(160, Math.min(Math.round(vh * 0.72), Math.round(anchorTop - 20)));
+          (_h = (_g = rootEl.style) == null ? void 0 : _g.setProperty) == null ? void 0 : _h.call(_g, "--fx-user-menu-bottom", `${bottomPx}px`);
+          (_j = (_i = rootEl.style) == null ? void 0 : _i.setProperty) == null ? void 0 : _j.call(_i, "--fx-user-menu-right", `${rightPx}px`);
+          (_l = (_k = rootEl.style) == null ? void 0 : _k.setProperty) == null ? void 0 : _l.call(_k, "--fx-user-menu-max-h", `${maxH}px`);
+          if (userMenu && userMenu.getAttribute("aria-hidden") !== "true" && !userMenu.classList.contains("MuiModal-hidden")) {
+            userMenu.setAttribute("data-fx-bottom-anchored", "true");
+          }
+        } else if ((_m = userMenu == null ? void 0 : userMenu.hasAttribute) == null ? void 0 : _m.call(userMenu, "data-fx-bottom-anchored")) {
+          userMenu.removeAttribute("data-fx-bottom-anchored");
+        }
       }
       function isSyncPlayOrCastTrigger(el) {
         var _a2, _b2, _c2, _d2, _e2, _f;
@@ -14116,7 +14193,7 @@ html[data-fx-oscars="true"] .fx-header-overflow-menu{
         }
       }
       function onOsdAnchorPointer(event) {
-        var _a2, _b2, _c2, _d2, _e2, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p;
+        var _a2, _b2, _c2, _d2, _e2, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q, _r;
         if (stopped) return;
         const clicked = (_b2 = (_a2 = event.target) == null ? void 0 : _a2.closest) == null ? void 0 : _b2.call(_a2, 'button, a, [role="button"], .fx-card, .card');
         if (clicked && typeof clicked.getBoundingClientRect === "function") {
@@ -14155,18 +14232,22 @@ html[data-fx-oscars="true"] .fx-header-overflow-menu{
             };
           }
         }
-        const headerBtn = (_f = (_e2 = event.target) == null ? void 0 : _e2.closest) == null ? void 0 : _f.call(_e2, '.headerSyncButton, .syncButton, .headerSyncPlayButton, .btnSyncPlay, .headerCastButton, .castButton, .btnCast, [aria-controls="app-sync-play-menu"], [aria-controls="app-remote-play-menu"], .videoOsd-appBar button, .osdHeader button, .skinHeader .headerRight button, .skinHeader .headerRight a, header.MuiAppBar-root button, [data-sleekfin-header] button, [data-sleekfin-header-proxy] button');
-        const isBackBtn = Boolean((_g = headerBtn == null ? void 0 : headerBtn.matches) == null ? void 0 : _g.call(headerBtn, '.headerBackButton, [aria-label="Back" i], .videoOsd-appBar > button:first-child'));
+        const userMenuTrigger = (_f = (_e2 = event.target) == null ? void 0 : _e2.closest) == null ? void 0 : _f.call(_e2, '[data-sleekfin-header-proxy-item="jellyfin:user-menu"], [aria-controls="app-user-menu"], .headerUserButton');
+        if (userMenuTrigger) {
+          syncUserMenuPosition(userMenuTrigger);
+        }
+        const headerBtn = (_h = (_g = event.target) == null ? void 0 : _g.closest) == null ? void 0 : _h.call(_g, '.headerSyncButton, .syncButton, .headerSyncPlayButton, .btnSyncPlay, .headerCastButton, .castButton, .btnCast, [aria-controls="app-sync-play-menu"], [aria-controls="app-remote-play-menu"], .videoOsd-appBar button, .osdHeader button, .skinHeader .headerRight button, .skinHeader .headerRight a, header.MuiAppBar-root button, [data-sleekfin-header] button, [data-sleekfin-header-proxy] button');
+        const isBackBtn = Boolean((_i = headerBtn == null ? void 0 : headerBtn.matches) == null ? void 0 : _i.call(headerBtn, '.headerBackButton, [aria-label="Back" i], .videoOsd-appBar > button:first-child'));
         if (headerBtn && !isBackBtn && (isSyncPlayOrCastTrigger(headerBtn) || isVideoOsdOpen() && headerBtn.closest(".osdHeader, .videoOsd-appBar, .skinHeader"))) {
           const isFreshPress = event.type === "pointerdown" || !headerMenuAnchor || headerMenuAnchor.el !== headerBtn || Date.now() - headerMenuAnchor.at > 600;
           updateHeaderPopupAnchor(headerBtn, isFreshPress);
           headerMenuAnchor = { el: headerBtn, at: Date.now() };
           markHeaderMenuOpening(true);
-          if (isVideoOsdOpen()) (_i = (_h = document.documentElement) == null ? void 0 : _h.setAttribute) == null ? void 0 : _i.call(_h, "data-fx-osd-anchor", "top");
+          if (isVideoOsdOpen()) (_k = (_j = document.documentElement) == null ? void 0 : _j.setAttribute) == null ? void 0 : _k.call(_j, "data-fx-osd-anchor", "top");
           return;
         }
         if (!isVideoOsdOpen()) return;
-        const statsTrigger = (_k = (_j = event.target) == null ? void 0 : _j.closest) == null ? void 0 : _k.call(_j, '[data-id="stats"], .sleekfin-menu-item, .actionSheetMenuItem');
+        const statsTrigger = (_m = (_l = event.target) == null ? void 0 : _l.closest) == null ? void 0 : _m.call(_l, '[data-id="stats"], .sleekfin-menu-item, .actionSheetMenuItem');
         if (statsTrigger) {
           const txt = (statsTrigger.textContent || "").trim().toLowerCase();
           if (statsTrigger.getAttribute("data-id") === "stats" || /playback\s*(data|info)|stats\s*for\s*nerds/.test(txt)) {
@@ -14174,13 +14255,13 @@ html[data-fx-oscars="true"] .fx-header-overflow-menu{
             setTimeout(() => syncPlaybackStats(), 220);
           }
         }
-        const trigger = (_m = (_l = event.target) == null ? void 0 : _l.closest) == null ? void 0 : _m.call(_l, "#videoOsdPage .btnVideoOsdSettings, #videoOsdPage .btnSubtitles, #videoOsdPage .btnAudio");
+        const trigger = (_o = (_n = event.target) == null ? void 0 : _n.closest) == null ? void 0 : _o.call(_n, "#videoOsdPage .btnVideoOsdSettings, #videoOsdPage .btnSubtitles, #videoOsdPage .btnAudio");
         if (trigger) {
-          (_o = (_n = document.documentElement) == null ? void 0 : _n.setAttribute) == null ? void 0 : _o.call(_n, "data-fx-osd-anchor", "bottom");
+          (_q = (_p = document.documentElement) == null ? void 0 : _p.setAttribute) == null ? void 0 : _q.call(_p, "data-fx-osd-anchor", "bottom");
           headerMenuAnchor = null;
           markHeaderMenuOpening(false);
           const osd = document.getElementById("videoOsdPage");
-          const gearBtn = (_p = osd == null ? void 0 : osd.querySelector) == null ? void 0 : _p.call(osd, ".btnVideoOsdSettings");
+          const gearBtn = (_r = osd == null ? void 0 : osd.querySelector) == null ? void 0 : _r.call(osd, ".btnVideoOsdSettings");
           const anchor = trigger.classList.contains("btnAudio") && gearBtn ? gearBtn : trigger;
           updateOsdPopupAnchor(anchor);
         }
@@ -14486,6 +14567,7 @@ html[data-fx-oscars="true"] .fx-header-overflow-menu{
           }
           return null;
         };
+        syncUserMenuPosition();
         let hasActiveHeaderPopover = false;
         document.querySelectorAll('#app-sync-play-menu, #app-remote-play-menu, .MuiPopover-root:not([aria-hidden="true"]):not(.MuiModal-hidden)').forEach((pop) => {
           var _a3, _b3;
@@ -14890,6 +14972,19 @@ html[data-fx-oscars="true"] .fx-header-overflow-menu{
           return;
         }
         const inp = searchPage.querySelector('#searchTextInput, input.searchfields-txtSearch, .searchFieldsInner input, input[type="search"], input[type="text"]');
+        const searchInner = searchPage.querySelector(".searchFieldsInner");
+        if (searchInner && inp && !searchInner._fxSearchFocusBound) {
+          searchInner._fxSearchFocusBound = true;
+          searchInner.addEventListener("click", (ev) => {
+            var _a3, _b3;
+            if (ev.target !== inp && !((_b3 = (_a3 = ev.target) == null ? void 0 : _a3.closest) == null ? void 0 : _b3.call(_a3, "button"))) {
+              try {
+                inp.focus();
+              } catch {
+              }
+            }
+          });
+        }
         if (inp && !inp._fxSearchBound) {
           inp._fxSearchBound = true;
           const onInputDebounced = () => {
@@ -15465,11 +15560,10 @@ html[data-fx-oscars="true"] .fx-header-overflow-menu{
         return { kind: "tab", key, canonicalKey, rank, el };
       }
       function openHeaderOverflowMenu(toggle, proxy) {
-        var _a2, _b2, _c2, _d2;
+        var _a2, _b2, _c2, _d2, _e2, _f, _g, _h, _i, _j;
         closeHeaderOverflowMenu();
         const tabs = Array.isArray(proxy == null ? void 0 : proxy._fxOverflowTabs) ? proxy._fxOverflowTabs : [];
-        const compact = (window.innerWidth || 1200) <= 899;
-        if (!tabs.length && !compact) return;
+        if (!tabs.length) return;
         const menu = element("div", "fx-header-overflow-menu");
         menu.setAttribute("role", "menu");
         const buildEntry = (origBtn) => {
@@ -15497,28 +15591,30 @@ html[data-fx-oscars="true"] .fx-header-overflow-menu{
           return item;
         };
         tabs.forEach((btn) => menu.append(buildEntry(btn)));
-        if (compact && ((_b2 = (_a2 = window.ApiClient) == null ? void 0 : _a2.getCurrentUserId) == null ? void 0 : _b2.call(_a2))) {
-          const settingsItem = element("button", "fx-header-overflow-item");
-          settingsItem.type = "button";
-          settingsItem.setAttribute("role", "menuitem");
-          if (/^#!?\/?mypreferences/i.test(String(location.hash || ""))) settingsItem.setAttribute("aria-current", "page");
-          const iconBox = element("span", "fx-header-overflow-item-icon");
-          iconBox.innerHTML = SETTINGS_GEAR_SVG;
-          settingsItem.append(iconBox, element("span", "", "Settings"));
-          settingsItem.addEventListener("click", (ev) => {
-            ev.preventDefault();
-            ev.stopPropagation();
-            closeHeaderOverflowMenu();
-            scrollToTop();
-            location.hash = "#/mypreferencesmenu";
-            schedule();
-          });
-          menu.append(settingsItem);
+        const rawRect = (_a2 = toggle.getBoundingClientRect) == null ? void 0 : _a2.call(toggle);
+        const proxyRect = (_b2 = proxy == null ? void 0 : proxy.getBoundingClientRect) == null ? void 0 : _b2.call(proxy);
+        const vw = window.innerWidth || ((_c2 = document.documentElement) == null ? void 0 : _c2.clientWidth) || 800;
+        const vh = window.innerHeight || ((_d2 = document.documentElement) == null ? void 0 : _d2.clientHeight) || 720;
+        const rect = rawRect && (rawRect.width > 0 || rawRect.height > 0) ? rawRect : proxyRect && (proxyRect.width > 0 || proxyRect.height > 0) ? proxyRect : null;
+        const isTv = ((_g = (_f = (_e2 = document.documentElement) == null ? void 0 : _e2.classList) == null ? void 0 : _f.contains) == null ? void 0 : _g.call(_f, "layout-tv")) || ((_j = (_i = (_h = document.body) == null ? void 0 : _h.classList) == null ? void 0 : _i.contains) == null ? void 0 : _j.call(_i, "layout-tv"));
+        const isBottom = rect ? rect.top > vh * 0.5 : !isTv && vw <= 899;
+        const rightPx = Math.max(12, Math.min(Math.max(12, vw - 208), Math.round(vw - ((rect == null ? void 0 : rect.right) || vw - 16))));
+        if (isBottom) {
+          const anchorTop = rect ? rect.top : Math.max(80, vh - 56);
+          menu.dataset.fxPlacement = "above";
+          menu.style.top = "auto";
+          menu.style.bottom = `${Math.max(12, Math.round(vh - anchorTop + 8))}px`;
+          menu.style.maxHeight = `${Math.max(140, Math.min(420, Math.round(anchorTop - 20)))}px`;
+          menu.style.transformOrigin = "bottom right";
+        } else {
+          const anchorBottom = rect ? rect.bottom : 56;
+          menu.dataset.fxPlacement = "below";
+          menu.style.bottom = "auto";
+          menu.style.top = `${Math.max(52, Math.round(anchorBottom + 8))}px`;
+          menu.style.maxHeight = `${Math.max(140, Math.min(420, Math.round(vh - anchorBottom - 20)))}px`;
+          menu.style.transformOrigin = "top right";
         }
-        const rect = ((_c2 = toggle.getBoundingClientRect) == null ? void 0 : _c2.call(toggle)) || { bottom: 64, right: (window.innerWidth || 800) - 16 };
-        const vw = window.innerWidth || ((_d2 = document.documentElement) == null ? void 0 : _d2.clientWidth) || 800;
-        menu.style.top = `${Math.max(52, Math.round((rect.bottom || 56) + 8))}px`;
-        menu.style.right = `${Math.max(12, Math.round(vw - (rect.right || vw - 16)))}px`;
+        menu.style.right = `${rightPx}px`;
         document.body.append(menu);
         headerOverflowMenu = menu;
         toggle.setAttribute("aria-expanded", "true");
@@ -15662,16 +15758,17 @@ html[data-fx-oscars="true"] .fx-header-overflow-menu{
         }
         proxy._fxOverflowTabs = overflowTabs.map((t) => t.el);
         if (overflowToggle) {
-          const needToggle = overflowTabs.length > 0 || vw <= 899;
+          const needToggle = overflowTabs.length > 0;
           const wantNeed = needToggle ? "true" : "false";
           if (overflowToggle.getAttribute("data-fx-overflow-needed") !== wantNeed) {
             overflowToggle.setAttribute("data-fx-overflow-needed", wantNeed);
           }
           if (!needToggle) closeHeaderOverflowMenu();
         }
+        syncUserMenuPosition();
       }
       function syncMobileHeaderControls(api = window.ApiClient) {
-        var _a2, _b2, _c2, _d2, _e2, _f;
+        var _a2, _b2, _c2, _d2, _e2;
         const proxy = document.querySelector("[data-sleekfin-header-proxy]");
         if (proxy) {
           if (!((_a2 = api == null ? void 0 : api.getCurrentUserId) == null ? void 0 : _a2.call(api))) {
@@ -15720,54 +15817,7 @@ html[data-fx-oscars="true"] .fx-header-overflow-menu{
         }
         const drawer = document.querySelector("[data-sleekfin-header-overflow-drawer]");
         if (!drawer) return;
-        if (!((_f = api == null ? void 0 : api.getCurrentUserId) == null ? void 0 : _f.call(api))) {
-          drawer.querySelectorAll("[data-fx-overflow-settings]").forEach((n) => n.remove());
-          return;
-        }
-        const existingItems = [...drawer.querySelectorAll("button[data-sleekfin-header-overflow-item], a[data-sleekfin-header-overflow-item]")];
-        if (!existingItems.length) return;
-        const listHost = existingItems[0].parentElement;
-        if (!listHost) return;
-        const isSettingsActive = /^#!?\/?mypreferences/i.test(String(location.hash || ""));
-        let settingsBtn = drawer.querySelector('[data-fx-overflow-settings="true"]');
-        if (!settingsBtn) {
-          const sample = existingItems.find((b) => (b.getAttribute("data-sleekfin-header-overflow-item") || "") !== "jellyfin:user-menu") || existingItems[0];
-          settingsBtn = element("button", (sample == null ? void 0 : sample.className) || "");
-          settingsBtn.type = "button";
-          settingsBtn.dataset.fxOverflowSettings = "true";
-          settingsBtn.setAttribute("data-sleekfin-header-overflow-item", "fx:settings");
-          settingsBtn.setAttribute("data-sleekfin-header-overflow-full", "true");
-          settingsBtn.title = "Settings";
-          settingsBtn.setAttribute("aria-label", "Settings");
-          const vis = element("span");
-          vis.dataset.sleekfinHeaderOverflowVisual = "true";
-          const icon = element("span", "fx-overflow-svg-icon");
-          icon.dataset.sleekfinHeaderSourceIcon = "true";
-          icon.setAttribute("aria-hidden", "true");
-          icon.innerHTML = SETTINGS_GEAR_SVG;
-          const lbl = element("span", "", "Settings");
-          lbl.dataset.sleekfinHeaderSourceLabel = "true";
-          vis.append(icon);
-          settingsBtn.append(vis, lbl);
-          settingsBtn.addEventListener("click", (ev) => {
-            ev.preventDefault();
-            ev.stopPropagation();
-            closeDrawers();
-            scrollToTop();
-            location.hash = "#/mypreferencesmenu";
-            schedule();
-          });
-          const beforeAnchor = listHost.querySelector('[data-sleekfin-header-overflow-item="jellyfin:search"], [data-sleekfin-header-overflow-item="jellyfin:user-menu"]');
-          if (beforeAnchor && beforeAnchor.parentElement === listHost) listHost.insertBefore(settingsBtn, beforeAnchor);
-          else listHost.append(settingsBtn);
-        }
-        if (isSettingsActive) {
-          settingsBtn.setAttribute("aria-current", "page");
-          settingsBtn.dataset.sleekfinCurrent = "true";
-        } else {
-          settingsBtn.removeAttribute("aria-current");
-          delete settingsBtn.dataset.sleekfinCurrent;
-        }
+        drawer.querySelectorAll("[data-fx-overflow-settings]").forEach((n) => n.remove());
       }
       function syncMobileOverflowDrawer(api = window.ApiClient) {
         syncHeaderNavPriority(api);
@@ -19639,7 +19689,7 @@ html[data-fx-oscars="true"] .fx-header-overflow-menu{
           return { version: VERSION, page: (state == null ? void 0 : state.route.page) || null, mounted: !!state, items: ((_a2 = state == null ? void 0 : state.inventory) == null ? void 0 : _a2.items.length) || 0, shelves: ((_b2 = state == null ? void 0 : state.planner) == null ? void 0 : _b2.shelves.length) || 0, loadedRows: (state == null ? void 0 : state.slots.length) || 0, liveRows: (state == null ? void 0 : state.slots.filter((s) => s.live).length) || 0, trackingReady: !!(state == null ? void 0 : state.trackingReady), preferencesSync: !!(state == null ? void 0 : state.syncAvailable), controls: state ? controlsMode(state).mode : null, warnings: [...(state == null ? void 0 : state.warnings) || []], supportedPageFound: !!(routeInfo(location.hash) && locate(routeInfo(location.hash))) };
         },
         stop() {
-          var _a2, _b2, _c2, _d2, _e2, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q, _r, _s, _t, _u, _v, _w, _x, _y, _z, _A, _B, _C, _D, _E, _F, _G, _H, _I, _J, _K, _L, _M, _N, _O, _P, _Q, _R, _S;
+          var _a2, _b2, _c2, _d2, _e2, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q, _r, _s, _t, _u, _v, _w, _x, _y, _z, _A, _B, _C, _D, _E, _F, _G, _H, _I, _J, _K, _L, _M, _N, _O, _P, _Q, _R, _S, _T, _U, _V, _W, _X, _Y, _Z, __, _$, _aa, _ba, _ca, _da, _ea, _fa, _ga, _ha, _ia;
           stopped = true;
           clearTimeout(timer);
           clearTimeout(headerMenuOpeningTimer);
@@ -19689,11 +19739,18 @@ html[data-fx-oscars="true"] .fx-header-overflow-menu{
           (_z = (_y = document.documentElement) == null ? void 0 : _y.removeAttribute) == null ? void 0 : _z.call(_y, "data-fx-livetv");
           (_B = (_A = document.documentElement) == null ? void 0 : _A.removeAttribute) == null ? void 0 : _B.call(_A, "data-fx-search-page");
           (_D = (_C = document.documentElement) == null ? void 0 : _C.removeAttribute) == null ? void 0 : _D.call(_C, "data-fx-has-subheader");
-          (_G = (_F = (_E = document.documentElement) == null ? void 0 : _E.style) == null ? void 0 : _F.removeProperty) == null ? void 0 : _G.call(_F, "--fx-osd-popup-bottom");
-          (_J = (_I = (_H = document.documentElement) == null ? void 0 : _H.style) == null ? void 0 : _I.removeProperty) == null ? void 0 : _J.call(_I, "--fx-osd-popup-right");
-          (_M = (_L = (_K = document.documentElement) == null ? void 0 : _K.style) == null ? void 0 : _L.removeProperty) == null ? void 0 : _M.call(_L, "--fx-header-popup-top");
-          (_P = (_O = (_N = document.documentElement) == null ? void 0 : _N.style) == null ? void 0 : _O.removeProperty) == null ? void 0 : _P.call(_O, "--fx-header-popup-right");
-          (_R = (_Q = document.getElementById("searchPage")) == null ? void 0 : _Q.removeAttribute) == null ? void 0 : _R.call(_Q, "data-fx-search-active");
+          (_F = (_E = document.documentElement) == null ? void 0 : _E.removeAttribute) == null ? void 0 : _F.call(_E, "data-fx-bottom-nav");
+          (_H = (_G = document.documentElement) == null ? void 0 : _G.removeAttribute) == null ? void 0 : _H.call(_G, "data-fx-header-popup-placement");
+          (_K = (_J = (_I = document.documentElement) == null ? void 0 : _I.style) == null ? void 0 : _J.removeProperty) == null ? void 0 : _K.call(_J, "--fx-osd-popup-bottom");
+          (_N = (_M = (_L = document.documentElement) == null ? void 0 : _L.style) == null ? void 0 : _M.removeProperty) == null ? void 0 : _N.call(_M, "--fx-osd-popup-right");
+          (_Q = (_P = (_O = document.documentElement) == null ? void 0 : _O.style) == null ? void 0 : _P.removeProperty) == null ? void 0 : _Q.call(_P, "--fx-header-popup-top");
+          (_T = (_S = (_R = document.documentElement) == null ? void 0 : _R.style) == null ? void 0 : _S.removeProperty) == null ? void 0 : _T.call(_S, "--fx-header-popup-bottom");
+          (_W = (_V = (_U = document.documentElement) == null ? void 0 : _U.style) == null ? void 0 : _V.removeProperty) == null ? void 0 : _W.call(_V, "--fx-header-popup-right");
+          (_Z = (_Y = (_X = document.documentElement) == null ? void 0 : _X.style) == null ? void 0 : _Y.removeProperty) == null ? void 0 : _Z.call(_Y, "--fx-user-menu-bottom");
+          (_aa = (_$ = (__ = document.documentElement) == null ? void 0 : __.style) == null ? void 0 : _$.removeProperty) == null ? void 0 : _aa.call(_$, "--fx-user-menu-right");
+          (_da = (_ca = (_ba = document.documentElement) == null ? void 0 : _ba.style) == null ? void 0 : _ca.removeProperty) == null ? void 0 : _da.call(_ca, "--fx-user-menu-max-h");
+          (_fa = (_ea = document.getElementById("app-user-menu")) == null ? void 0 : _ea.removeAttribute) == null ? void 0 : _fa.call(_ea, "data-fx-bottom-anchored");
+          (_ha = (_ga = document.getElementById("searchPage")) == null ? void 0 : _ga.removeAttribute) == null ? void 0 : _ha.call(_ga, "data-fx-search-active");
           document.querySelectorAll(".fx-search-library,.fx-livetv-bar,.fx-osd-skip-overlay,.fx-osd-playstate-overlay,.fx-ambient-bg,.fx-bg-tuner").forEach((n) => n.remove());
           document.removeEventListener("pointerdown", onOsdAnchorPointer, true);
           document.removeEventListener("click", onOsdAnchorPointer, true);
@@ -19728,7 +19785,7 @@ html[data-fx-oscars="true"] .fx-header-overflow-menu{
           document.removeEventListener("keyup", remoteKeyUp, true);
           document.removeEventListener("focusin", rememberFocus);
           document.querySelectorAll("[data-fx-settings-link],[data-fx-home-studio],[data-fx-overflow-settings],[data-fx-mobile-search],[data-fx-oscars-link],.fx-oscars-page,.fx-header-overflow-menu,.fx-osd-gesture-pill,.fx-osd-skip-overlay,.fx-toast").forEach((n) => n.remove());
-          (_S = document.getElementById("fx-discovery-style")) == null ? void 0 : _S.remove();
+          (_ia = document.getElementById("fx-discovery-style")) == null ? void 0 : _ia.remove();
           delete window.FazFortDiscovery;
         }
       };

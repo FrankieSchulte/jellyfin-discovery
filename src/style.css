@@ -523,11 +523,34 @@ html:root :is(.sleekfin-menu-popup[data-fx-header-anchored="true"],.MuiPopover-p
   transform-origin:top right!important;
   animation:fx-header-fade-in 110ms ease-out both!important;
 }
+html[data-fx-header-popup-placement="above"] :is(#app-sync-play-menu,#app-remote-play-menu,.syncPlayGroupMenu) :is(.sleekfin-menu-popup,.MuiPopover-paper:not(.sleekfin-menu-host)),
+html[data-fx-header-popup-placement="above"] :is(.sleekfin-menu-popup[data-fx-header-anchored="true"],.MuiPopover-paper[data-fx-header-anchored="true"]:not(.sleekfin-menu-host),.dialog.actionSheet[data-fx-header-anchored="true"]:not(.sleekfin-menu-host)){
+  top:auto!important;
+  bottom:var(--fx-header-popup-bottom,64px)!important;
+  max-height:min(68dvh,calc(100dvh - var(--fx-header-popup-bottom,64px) - 20px))!important;
+  transform-origin:bottom right!important;
+}
 #app-user-menu:not([aria-hidden="true"]):not(.MuiModal-hidden) > .MuiPopover-paper:not(.sleekfin-menu-host),
 #app-user-menu .sleekfin-menu-popup,
 #filter-popover:not([aria-hidden="true"]):not(.MuiModal-hidden) > .MuiPopover-paper:not(.sleekfin-menu-host),
 #filter-popover .sleekfin-menu-popup{
   transform-origin:top right!important;
+}
+html[data-fx-bottom-nav="true"] #app-user-menu:not([aria-hidden="true"]):not(.MuiModal-hidden) > .MuiPopover-paper:not(.sleekfin-menu-host),
+html[data-fx-bottom-nav="true"] #app-user-menu:not([aria-hidden="true"]):not(.MuiModal-hidden) .sleekfin-menu-popup,
+#app-user-menu[data-fx-bottom-anchored="true"] > .MuiPopover-paper:not(.sleekfin-menu-host),
+#app-user-menu[data-fx-bottom-anchored="true"] .sleekfin-menu-popup{
+  position:fixed!important;
+  top:auto!important;
+  bottom:var(--fx-user-menu-bottom,64px)!important;
+  right:var(--fx-user-menu-right,12px)!important;
+  left:auto!important;
+  margin-top:0!important;
+  margin-bottom:0!important;
+  max-height:var(--fx-user-menu-max-h,calc(100dvh - 84px))!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  transform-origin:bottom right!important;
 }
 .MuiPopover-root > .MuiPopover-paper:not(.sleekfin-menu-host):not(#app-user-menu > .MuiPopover-paper):not(#library-view-menu > .MuiPopover-paper){
   overflow-x:hidden!important;
@@ -1376,12 +1399,17 @@ html[data-fx-has-subheader="true"] #searchPage#searchPage{
   display:none!important;
 }
 #searchPage#searchPage .searchFields{
+  position:relative!important;
+  z-index:2!important;
   padding:2px var(--sleekfin-page-gutter,clamp(16px,4vw,80px)) 18px!important;
   padding-inline:var(--sleekfin-page-gutter,clamp(16px,4vw,80px))!important;
   margin:0!important;
   box-sizing:border-box!important;
+  pointer-events:auto!important;
 }
 #searchPage#searchPage .searchFieldsInner{
+  position:relative!important;
+  z-index:2!important;
   display:flex!important;
   flex-direction:row!important;
   align-items:center!important;
@@ -1399,6 +1427,8 @@ html[data-fx-has-subheader="true"] #searchPage#searchPage{
   box-shadow:inset 0 1px rgba(255,255,255,.06),0 14px 34px -10px rgba(0,0,0,.6)!important;
   transition:border-color .16s ease,box-shadow .16s ease!important;
   box-sizing:border-box!important;
+  pointer-events:auto!important;
+  cursor:text!important;
 }
 #searchPage#searchPage .searchFieldsInner:focus-within{
   border-color:var(--sleekfin-accent,#e50914)!important;
@@ -2973,6 +3003,13 @@ button.fx-livetv-tab.is-active{
 
 /* Mobile Layout, Bottom Nav Priority, Scroll Restoration, Compact Cards & Detail Button Alignment */
 @media(max-width:899px){
+  /* When SleekFin docks the floating nav bar to the bottom on mobile/small viewports, prevent the empty 80px top toolbar overlay from swallowing taps on #searchPage and top controls */
+  html.sleekfin-header-mounted:not(.layout-tv) body:not(.layout-tv) [data-sleekfin-header="modern"] > [data-sleekfin-header-toolbar]{
+    pointer-events:none!important;
+  }
+  html.sleekfin-header-mounted:not(.layout-tv) body:not(.layout-tv) [data-sleekfin-header="modern"] > [data-sleekfin-header-toolbar] :is([data-sleekfin-header-proxy],[data-sleekfin-header-brand],.headerBackButton,.sleekfin-details-back){
+    pointer-events:auto!important;
+  }
   html,body{
     max-width:100%;
     overflow-x:clip;

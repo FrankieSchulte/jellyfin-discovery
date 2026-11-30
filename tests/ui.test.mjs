@@ -606,14 +606,9 @@ test('Settings consolidates Customize Home inside Settings -> Home, styles Displ
   assert.equal(proxy.querySelector('[data-fx-mobile-search="true"]'),null);
   nativeSearchBtn.remove();
 
-  const overflowSettings=drawer.querySelector('[data-fx-overflow-settings="true"]');
-  assert.ok(overflowSettings);
-  assert.equal(overflowSettings.getAttribute('data-sleekfin-header-overflow-full'),'true');
-  assert.ok(overflowSettings.querySelector('.fx-overflow-svg-icon svg'));
-  assert.equal(overflowSettings.nextElementSibling,searchBtn);
+  // Settings stays cleanly under the Profile picture dropdown rather than duplicating into an overflow drawer
+  assert.equal(drawer.querySelector('[data-fx-overflow-settings="true"]'),null);
   menuPage.classList.remove('hide');
-  overflowSettings.click();
-  assert.equal(f.location.hash,'#/mypreferencesmenu');
 
   f.ctx.window.NativeShell={};
   const osd=f.document.createElement('div');osd.id='videoOsdPage';osd.className='page';
@@ -2560,6 +2555,7 @@ test('v0.7.3 deterministic priority header overflow drops Live TV -> Collections
   const location = { hash: '#/home', origin: 'https://example.test', href: 'https://example.test/web/#/home' };
   const fakeWindow = {
     innerWidth: 1200,
+    innerHeight: 800,
     ApiClient: api,
     matchMedia: () => ({ matches: false }),
     addEventListener: (n, fn) => { const list = listeners.get(n) || []; list.push(fn); listeners.set(n, list); },
@@ -2637,6 +2633,44 @@ test('v0.7.3 deterministic priority header overflow drops Live TV -> Collections
   liveTvMenuItem.click();
   assert.equal(liveTvClicks, 1, 'Clicking dropdown item activates underlying Live TV tab');
   assert.equal(document.querySelector('.fx-header-overflow-menu'), null, 'Menu closes after item selection');
+
+  // v0.7.8: Overflow menu omits duplicate Settings item, opens ABOVE bottom-docked nav bars, and hides toggle when all tabs fit even <= 899px
+  triggerResize(560);
+  toggle.getBoundingClientRect = () => ({ left: 320, right: 356, top: 744, bottom: 776, width: 36, height: 32 });
+  proxy.getBoundingClientRect = () => ({ left: 20, right: 364, top: 740, bottom: 780, width: 344, height: 40 });
+  const userBtn = proxy.querySelector('button[data-sleekfin-header-proxy-item="jellyfin:user-menu"]');
+  userBtn.getBoundingClientRect = () => ({ left: 280, right: 316, top: 744, bottom: 776, width: 36, height: 32 });
+  toggle.click();
+  const bottomMenu = document.querySelector('.fx-header-overflow-menu');
+  assert.ok(bottomMenu, 'Bottom-bar overflow toggle opens menu');
+  assert.equal(bottomMenu.dataset.fxPlacement, 'above', 'Bottom-bar overflow menu opens ABOVE nav bar');
+  assert.equal(bottomMenu.style.top, 'auto', 'Bottom-bar overflow menu clears top so it never falls off bottom of screen');
+  assert.ok(parseInt(bottomMenu.style.bottom, 10) >= 60, `Bottom-bar overflow menu anchors above nav bar (bottom=${bottomMenu.style.bottom})`);
+  assert.equal([...bottomMenu.querySelectorAll('.fx-header-overflow-item')].some(b => b.textContent.trim() === 'Settings'), false, 'Overflow menu does not inject separate Settings entry');
+  toggle.click();
+
+  // Bottom-bar Profile picture dropdown (#app-user-menu) also anchors above the bottom nav bar
+  const userMenu = document.createElement('div');
+  userMenu.id = 'app-user-menu';
+  userMenu.className = 'MuiPopover-root';
+  userMenu.innerHTML = '<div class="MuiPopover-paper sleekfin-menu-host"><div class="sleekfin-menu-popup"></div></div>';
+  document.body.append(userMenu);
+  userBtn.dispatchEvent(new window.Event('pointerdown', { bubbles: true }));
+  await settle();
+  assert.equal(document.documentElement.getAttribute('data-fx-bottom-nav'), 'true', 'Marks root data-fx-bottom-nav when nav bar sits at bottom');
+  assert.equal(userMenu.getAttribute('data-fx-bottom-anchored'), 'true', 'Anchors open #app-user-menu above bottom nav bar');
+  assert.ok(parseInt(document.documentElement.style.getPropertyValue('--fx-user-menu-bottom'), 10) >= 60, 'Computes --fx-user-menu-bottom above bottom nav bar');
+  userMenu.remove();
+
+  // When all tabs fit at 880px (<= 899px), no stray Settings-only overflow toggle appears
+  [...proxy.querySelectorAll('button')].forEach(b => { b._fxNaturalW = 55; b._fxNaturalTxt = (b.textContent || '').trim(); });
+  triggerResize(880);
+  assert.equal(toggle.getAttribute('data-fx-overflow-needed'), 'false', 'Hides overflow toggle when all nav tabs fit on <= 899px viewport (no Settings-only dropdown)');
+
+  // Mobile search bar CSS prevents empty 80px top toolbar from swallowing taps on #searchPage
+  const v078Style = document.querySelector('#fx-discovery-style')?.textContent || '';
+  assert.ok(v078Style.includes('[data-sleekfin-header="modern"] > [data-sleekfin-header-toolbar]{\n    pointer-events:none!important;'), 'Disables pointer-events on empty top toolbar strip on <= 899px so mobile search input stays clickable');
+  assert.ok(v078Style.includes('html[data-fx-bottom-nav="true"] #app-user-menu:not([aria-hidden="true"]):not(.MuiModal-hidden) .sleekfin-menu-popup'), 'CSS anchors bottom-nav profile dropdown upward above nav bar');
 
   // Non-scrollable Oscars category centers & hides arrows; scrollable Oscars category stays left-aligned with arrows
   location.hash = '#/home?fxOscars=1';

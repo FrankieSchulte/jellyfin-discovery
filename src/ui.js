@@ -1,5 +1,5 @@
 export function bootDiscovery(DEFAULT_CONFIG, DISCOVERY_CSS) {
-const VERSION = '0.7.7';
+const VERSION = '0.7.8';
 if (window.FazFortDiscovery?.version === VERSION) return;
 window.FazFortDiscovery?.stop?.();
 // The older helper can otherwise reorder native rows while this feed is mounted.
@@ -1084,8 +1084,17 @@ function updateHeaderPopupAnchor(anchorEl, force = false) {
   if (!r || (r.width <= 0 && r.height <= 0)) return false;
   const vw = window.innerWidth || document.documentElement.clientWidth || 1280;
   const vh = window.innerHeight || document.documentElement.clientHeight || 720;
+  const isBottom = r.top > vh * 0.5;
+  const rightPx = Math.max(12, Math.min(Math.max(12, vw - 200), Math.round(vw - r.right)));
+  if (isBottom) {
+    const bottomPx = Math.max(12, Math.min(vh - 140, Math.round(vh - r.top + 8)));
+    document.documentElement.setAttribute('data-fx-header-popup-placement', 'above');
+    document.documentElement.style?.setProperty?.('--fx-header-popup-bottom', `${bottomPx}px`);
+    document.documentElement.style?.setProperty?.('--fx-header-popup-right', `${rightPx}px`);
+    return true;
+  }
+  document.documentElement.removeAttribute('data-fx-header-popup-placement');
   const topPx = Math.max(40, Math.min(vh - 140, Math.round(r.bottom + 8)));
-  const rightPx = Math.max(12, Math.min(vw - 200, Math.round(vw - r.right)));
   if (!force) {
     const prevTop = parseInt(document.documentElement.style?.getPropertyValue?.('--fx-header-popup-top') || '', 10);
     const prevRight = parseInt(document.documentElement.style?.getPropertyValue?.('--fx-header-popup-right') || '', 10);
@@ -1096,6 +1105,38 @@ function updateHeaderPopupAnchor(anchorEl, force = false) {
   document.documentElement.style?.setProperty?.('--fx-header-popup-top', `${topPx}px`);
   document.documentElement.style?.setProperty?.('--fx-header-popup-right', `${rightPx}px`);
   return true;
+}
+function syncUserMenuPosition(triggerOverride = null) {
+  const rootEl = document.documentElement;
+  if (!rootEl) return;
+  const proxy = document.querySelector('[data-sleekfin-header-proxy]');
+  const trig = (triggerOverride?.isConnected ? triggerOverride : null) ||
+    proxy?.querySelector?.('button[data-sleekfin-header-proxy-item="jellyfin:user-menu"]') ||
+    document.querySelector('button[aria-controls="app-user-menu"]:not(.hide), .headerUserButton:not(.hide)');
+  const vw = window.innerWidth || rootEl.clientWidth || 1280;
+  const vh = window.innerHeight || rootEl.clientHeight || 720;
+  const tr = trig?.getBoundingClientRect?.() || null;
+  const pr = proxy?.getBoundingClientRect?.() || null;
+  const refRect = (tr && (tr.width > 0 || tr.height > 0)) ? tr : ((pr && (pr.width > 0 || pr.height > 0)) ? pr : null);
+  const isTv = rootEl.classList.contains('layout-tv') || document.body?.classList?.contains?.('layout-tv');
+  const isBottom = refRect ? (refRect.top > vh * 0.5) : (!isTv && vw > 0 && vw <= 899);
+  setRootAttr('data-fx-bottom-nav', isBottom);
+  const userMenu = document.getElementById('app-user-menu');
+  if (isBottom) {
+    const anchorTop = refRect ? refRect.top : Math.max(80, vh - 56);
+    const anchorRight = refRect ? refRect.right : (vw - 12);
+    const bottomPx = Math.max(12, Math.round(vh - anchorTop + 8));
+    const rightPx = Math.max(12, Math.min(Math.max(12, vw - 228), Math.round(vw - anchorRight)));
+    const maxH = Math.max(160, Math.min(Math.round(vh * 0.72), Math.round(anchorTop - 20)));
+    rootEl.style?.setProperty?.('--fx-user-menu-bottom', `${bottomPx}px`);
+    rootEl.style?.setProperty?.('--fx-user-menu-right', `${rightPx}px`);
+    rootEl.style?.setProperty?.('--fx-user-menu-max-h', `${maxH}px`);
+    if (userMenu && userMenu.getAttribute('aria-hidden') !== 'true' && !userMenu.classList.contains('MuiModal-hidden')) {
+      userMenu.setAttribute('data-fx-bottom-anchored', 'true');
+    }
+  } else if (userMenu?.hasAttribute?.('data-fx-bottom-anchored')) {
+    userMenu.removeAttribute('data-fx-bottom-anchored');
+  }
 }
 function isSyncPlayOrCastTrigger(el) {
   if (!el) return false;
@@ -1147,6 +1188,11 @@ function onOsdAnchorPointer(event) {
         at: Date.now()
       };
     }
+  }
+  // Profile picture dropdown -> prime bottom-bar upward placement before Frame 0 opens #app-user-menu
+  const userMenuTrigger = event.target?.closest?.('[data-sleekfin-header-proxy-item="jellyfin:user-menu"], [aria-controls="app-user-menu"], .headerUserButton');
+  if (userMenuTrigger) {
+    syncUserMenuPosition(userMenuTrigger);
   }
   // SyncPlay & Cast to Device header triggers (both during playback in .osdHeader/.videoOsd-appBar AND on regular pages)
   const headerBtn = event.target?.closest?.('.headerSyncButton, .syncButton, .headerSyncPlayButton, .btnSyncPlay, .headerCastButton, .castButton, .btnCast, [aria-controls="app-sync-play-menu"], [aria-controls="app-remote-play-menu"], .videoOsd-appBar button, .osdHeader button, .skinHeader .headerRight button, .skinHeader .headerRight a, header.MuiAppBar-root button, [data-sleekfin-header] button, [data-sleekfin-header-proxy] button');
@@ -1473,6 +1519,9 @@ function enhanceOsdSettingsMenu() {
     }
     return null;
   };
+
+  // Keep Profile picture dropdown cleanly above bottom-docked nav bars on mobile/small viewports
+  syncUserMenuPosition();
 
   // 0. Modern React MUI SyncPlay (#app-sync-play-menu) & Cast (#app-remote-play-menu) Popovers -> anchor right below their trigger button!
   let hasActiveHeaderPopover = false;
@@ -1856,6 +1905,15 @@ function syncSearchPage(api = window.ApiClient) {
     return;
   }
   const inp = searchPage.querySelector('#searchTextInput, input.searchfields-txtSearch, .searchFieldsInner input, input[type="search"], input[type="text"]');
+  const searchInner = searchPage.querySelector('.searchFieldsInner');
+  if (searchInner && inp && !searchInner._fxSearchFocusBound) {
+    searchInner._fxSearchFocusBound = true;
+    searchInner.addEventListener('click', ev => {
+      if (ev.target !== inp && !ev.target?.closest?.('button')) {
+        try { inp.focus(); } catch {}
+      }
+    });
+  }
   if (inp && !inp._fxSearchBound) {
     inp._fxSearchBound = true;
     const onInputDebounced = () => {
@@ -2398,8 +2456,7 @@ function classifyHeaderProxyItem(el) {
 function openHeaderOverflowMenu(toggle, proxy) {
   closeHeaderOverflowMenu();
   const tabs = Array.isArray(proxy?._fxOverflowTabs) ? proxy._fxOverflowTabs : [];
-  const compact = (window.innerWidth || 1200) <= 899;
-  if (!tabs.length && !compact) return;
+  if (!tabs.length) return;
   const menu = element('div', 'fx-header-overflow-menu');
   menu.setAttribute('role', 'menu');
   const buildEntry = (origBtn) => {
@@ -2426,28 +2483,30 @@ function openHeaderOverflowMenu(toggle, proxy) {
     return item;
   };
   tabs.forEach(btn => menu.append(buildEntry(btn)));
-  if (compact && window.ApiClient?.getCurrentUserId?.()) {
-    const settingsItem = element('button', 'fx-header-overflow-item');
-    settingsItem.type = 'button';
-    settingsItem.setAttribute('role', 'menuitem');
-    if (/^#!?\/?mypreferences/i.test(String(location.hash || ''))) settingsItem.setAttribute('aria-current', 'page');
-    const iconBox = element('span', 'fx-header-overflow-item-icon');
-    iconBox.innerHTML = SETTINGS_GEAR_SVG;
-    settingsItem.append(iconBox, element('span', '', 'Settings'));
-    settingsItem.addEventListener('click', ev => {
-      ev.preventDefault();
-      ev.stopPropagation();
-      closeHeaderOverflowMenu();
-      scrollToTop();
-      location.hash = '#/mypreferencesmenu';
-      schedule();
-    });
-    menu.append(settingsItem);
-  }
-  const rect = toggle.getBoundingClientRect?.() || { bottom: 64, right: (window.innerWidth || 800) - 16 };
+  const rawRect = toggle.getBoundingClientRect?.();
+  const proxyRect = proxy?.getBoundingClientRect?.();
   const vw = window.innerWidth || document.documentElement?.clientWidth || 800;
-  menu.style.top = `${Math.max(52, Math.round((rect.bottom || 56) + 8))}px`;
-  menu.style.right = `${Math.max(12, Math.round(vw - (rect.right || vw - 16)))}px`;
+  const vh = window.innerHeight || document.documentElement?.clientHeight || 720;
+  const rect = (rawRect && (rawRect.width > 0 || rawRect.height > 0)) ? rawRect : ((proxyRect && (proxyRect.width > 0 || proxyRect.height > 0)) ? proxyRect : null);
+  const isTv = document.documentElement?.classList?.contains?.('layout-tv') || document.body?.classList?.contains?.('layout-tv');
+  const isBottom = rect ? (rect.top > vh * 0.5) : (!isTv && vw <= 899);
+  const rightPx = Math.max(12, Math.min(Math.max(12, vw - 208), Math.round(vw - (rect?.right || (vw - 16)))));
+  if (isBottom) {
+    const anchorTop = rect ? rect.top : Math.max(80, vh - 56);
+    menu.dataset.fxPlacement = 'above';
+    menu.style.top = 'auto';
+    menu.style.bottom = `${Math.max(12, Math.round(vh - anchorTop + 8))}px`;
+    menu.style.maxHeight = `${Math.max(140, Math.min(420, Math.round(anchorTop - 20)))}px`;
+    menu.style.transformOrigin = 'bottom right';
+  } else {
+    const anchorBottom = rect ? rect.bottom : 56;
+    menu.dataset.fxPlacement = 'below';
+    menu.style.bottom = 'auto';
+    menu.style.top = `${Math.max(52, Math.round(anchorBottom + 8))}px`;
+    menu.style.maxHeight = `${Math.max(140, Math.min(420, Math.round(vh - anchorBottom - 20)))}px`;
+    menu.style.transformOrigin = 'top right';
+  }
+  menu.style.right = `${rightPx}px`;
   document.body.append(menu);
   headerOverflowMenu = menu;
   toggle.setAttribute('aria-expanded', 'true');
@@ -2599,13 +2658,14 @@ function syncHeaderNavPriority(api = window.ApiClient) {
   }
   proxy._fxOverflowTabs = overflowTabs.map(t => t.el);
   if (overflowToggle) {
-    const needToggle = overflowTabs.length > 0 || vw <= 899;
+    const needToggle = overflowTabs.length > 0;
     const wantNeed = needToggle ? 'true' : 'false';
     if (overflowToggle.getAttribute('data-fx-overflow-needed') !== wantNeed) {
       overflowToggle.setAttribute('data-fx-overflow-needed', wantNeed);
     }
     if (!needToggle) closeHeaderOverflowMenu();
   }
+  syncUserMenuPosition();
 }
 function syncMobileHeaderControls(api = window.ApiClient) {
   const proxy = document.querySelector('[data-sleekfin-header-proxy]');
@@ -2658,54 +2718,8 @@ function syncMobileHeaderControls(api = window.ApiClient) {
   }
   const drawer = document.querySelector('[data-sleekfin-header-overflow-drawer]');
   if (!drawer) return;
-  if (!api?.getCurrentUserId?.()) {
-    drawer.querySelectorAll('[data-fx-overflow-settings]').forEach(n => n.remove());
-    return;
-  }
-  const existingItems = [...drawer.querySelectorAll('button[data-sleekfin-header-overflow-item], a[data-sleekfin-header-overflow-item]')];
-  if (!existingItems.length) return;
-  const listHost = existingItems[0].parentElement;
-  if (!listHost) return;
-  const isSettingsActive = /^#!?\/?mypreferences/i.test(String(location.hash || ''));
-  let settingsBtn = drawer.querySelector('[data-fx-overflow-settings="true"]');
-  if (!settingsBtn) {
-    const sample = existingItems.find(b => (b.getAttribute('data-sleekfin-header-overflow-item') || '') !== 'jellyfin:user-menu') || existingItems[0];
-    settingsBtn = element('button', sample?.className || '');
-    settingsBtn.type = 'button';
-    settingsBtn.dataset.fxOverflowSettings = 'true';
-    settingsBtn.setAttribute('data-sleekfin-header-overflow-item', 'fx:settings');
-    settingsBtn.setAttribute('data-sleekfin-header-overflow-full', 'true');
-    settingsBtn.title = 'Settings';
-    settingsBtn.setAttribute('aria-label', 'Settings');
-    const vis = element('span');
-    vis.dataset.sleekfinHeaderOverflowVisual = 'true';
-    const icon = element('span', 'fx-overflow-svg-icon');
-    icon.dataset.sleekfinHeaderSourceIcon = 'true';
-    icon.setAttribute('aria-hidden', 'true');
-    icon.innerHTML = SETTINGS_GEAR_SVG;
-    const lbl = element('span', '', 'Settings');
-    lbl.dataset.sleekfinHeaderSourceLabel = 'true';
-    vis.append(icon);
-    settingsBtn.append(vis, lbl);
-    settingsBtn.addEventListener('click', ev => {
-      ev.preventDefault();
-      ev.stopPropagation();
-      closeDrawers();
-      scrollToTop();
-      location.hash = '#/mypreferencesmenu';
-      schedule();
-    });
-    const beforeAnchor = listHost.querySelector('[data-sleekfin-header-overflow-item="jellyfin:search"], [data-sleekfin-header-overflow-item="jellyfin:user-menu"]');
-    if (beforeAnchor && beforeAnchor.parentElement === listHost) listHost.insertBefore(settingsBtn, beforeAnchor);
-    else listHost.append(settingsBtn);
-  }
-  if (isSettingsActive) {
-    settingsBtn.setAttribute('aria-current', 'page');
-    settingsBtn.dataset.sleekfinCurrent = 'true';
-  } else {
-    settingsBtn.removeAttribute('aria-current');
-    delete settingsBtn.dataset.sleekfinCurrent;
-  }
+  // Keep Settings solely under the Profile picture dropdown rather than duplicating it into an overflow drawer
+  drawer.querySelectorAll('[data-fx-overflow-settings]').forEach(n => n.remove());
 }
 function syncMobileOverflowDrawer(api = window.ApiClient) {
   syncHeaderNavPriority(api);
@@ -6003,10 +6017,17 @@ window.FazFortDiscovery = {
     document.documentElement?.removeAttribute?.('data-fx-livetv');
     document.documentElement?.removeAttribute?.('data-fx-search-page');
     document.documentElement?.removeAttribute?.('data-fx-has-subheader');
+    document.documentElement?.removeAttribute?.('data-fx-bottom-nav');
+    document.documentElement?.removeAttribute?.('data-fx-header-popup-placement');
     document.documentElement?.style?.removeProperty?.('--fx-osd-popup-bottom');
     document.documentElement?.style?.removeProperty?.('--fx-osd-popup-right');
     document.documentElement?.style?.removeProperty?.('--fx-header-popup-top');
+    document.documentElement?.style?.removeProperty?.('--fx-header-popup-bottom');
     document.documentElement?.style?.removeProperty?.('--fx-header-popup-right');
+    document.documentElement?.style?.removeProperty?.('--fx-user-menu-bottom');
+    document.documentElement?.style?.removeProperty?.('--fx-user-menu-right');
+    document.documentElement?.style?.removeProperty?.('--fx-user-menu-max-h');
+    document.getElementById('app-user-menu')?.removeAttribute?.('data-fx-bottom-anchored');
     document.getElementById('searchPage')?.removeAttribute?.('data-fx-search-active');
     document.querySelectorAll('.fx-search-library,.fx-livetv-bar,.fx-osd-skip-overlay,.fx-osd-playstate-overlay,.fx-ambient-bg,.fx-bg-tuner').forEach(n => n.remove());
     document.removeEventListener('pointerdown', onOsdAnchorPointer, true);

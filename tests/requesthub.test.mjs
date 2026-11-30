@@ -378,6 +378,10 @@ test('v0.6.7 Request Hub pop-up matches SleekFin glassmorphic styling and surfac
  assert.ok(cssText.includes('background:var(--sleekfin-text,#f5f5f7)'),'primary request button matches server white pill');
  assert.ok(cssText.includes('width:38px;\n height:38px;'),'close button is circular glass icon button');
  assert.equal(cssText.includes('.rh-overlay button:is(:focus,:focus-visible,:active)'),false,'overlay focus rule no longer flattens 3D glass button shadow');
+ assert.ok(cssText.includes('.rh-root button:not(.rh-card):not(.rh-media-card):not(.rh-row-arrow)'),'glass pill button styles exclude poster and media cards');
+ assert.match(cssText,/\.rh-root button\.rh-card,[\s\S]*?display:flex!important;[\s\S]*?flex-direction:column!important;/,'Discover poster cards enforce vertical column layout so posters never collapse horizontally next to titles');
+ assert.match(cssText,/\.rh-poster\{[\s\S]*?width:100%;/,'Discover poster frames stay full card width');
+ assert.match(cssText,/\.rh-root button\.rh-media-card,[\s\S]*?display:block!important;/,'Discover genre/studio/network media cards stay block layout without pill styles');
 
  // 502 error displays upstream message instead of misleading account mapping prompt
  win.JellyfinRequestHub.openDetails({id:1317288,type:'movie',title:'The Hunger Games: Sunrise on the Reaping'});
