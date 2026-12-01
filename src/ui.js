@@ -1,5 +1,5 @@
 export function bootDiscovery(DEFAULT_CONFIG, DISCOVERY_CSS) {
-const VERSION = '0.7.8';
+const VERSION = '0.7.9';
 if (window.FazFortDiscovery?.version === VERSION) return;
 window.FazFortDiscovery?.stop?.();
 // The older helper can otherwise reorder native rows while this feed is mounted.
@@ -2436,7 +2436,10 @@ function classifyHeaderProxyItem(el) {
   const key = (el.getAttribute('data-sleekfin-header-proxy-item') || '').toLowerCase();
   const labelNode = el.querySelector?.('[data-sleekfin-header-source-label]');
   const lbl = (labelNode?.textContent || el.getAttribute('aria-label') || el.getAttribute('title') || el.textContent || '').trim().toLowerCase();
-  if (key === 'jellyfin:search' || key === 'jellyfin:user-menu' || key === 'jellyfin:syncplay' || key === 'jellyfin:cast' || key === 'jellyfin:back') {
+  if (key === 'jellyfin:back' || lbl === 'back' || el.classList?.contains?.('headerBackButton')) {
+    return { kind: 'hidden', key, el };
+  }
+  if (key === 'jellyfin:search' || key === 'jellyfin:user-menu' || key === 'jellyfin:syncplay' || key === 'jellyfin:cast') {
     const uRank = key === 'jellyfin:search' ? 10 : key === 'jellyfin:user-menu' ? 20 : 5;
     return { kind: 'utility', key, rank: uRank, el };
   }
@@ -2547,13 +2550,18 @@ function syncHeaderNavPriority(api = window.ApiClient) {
 
   const navTabs = [];
   const utilities = [];
+  const hiddenItems = [];
   let separator = null;
   for (const child of [...proxy.children]) {
     const info = classifyHeaderProxyItem(child);
     if (!info) continue;
     if (info.kind === 'tab') navTabs.push(info);
     else if (info.kind === 'utility') utilities.push(info);
+    else if (info.kind === 'hidden') hiddenItems.push(info);
     else if (info.kind === 'separator') separator = info.el;
+  }
+  for (const h of hiddenItems) {
+    if (h.el.getAttribute('data-fx-header-overflowed') !== 'true') h.el.setAttribute('data-fx-header-overflowed', 'true');
   }
   if (!navTabs.length) return;
 
@@ -2571,7 +2579,12 @@ function syncHeaderNavPriority(api = window.ApiClient) {
     navTabs.sort((a, b) => a.rank - b.rank);
   }
   const overflowToggle = proxy.querySelector('[data-sleekfin-header-overflow-toggle]');
-  const firstRight = separator || utilities[0]?.el || overflowToggle || null;
+  const dividerTarget = separator || utilities[0]?.el || null;
+  // Place the overflow arrow immediately to the LEFT of the vertical bar divider
+  if (overflowToggle && dividerTarget && dividerTarget.parentNode === proxy && overflowToggle.nextElementSibling !== dividerTarget) {
+    proxy.insertBefore(overflowToggle, dividerTarget);
+  }
+  const firstRight = (overflowToggle && overflowToggle.parentNode === proxy) ? overflowToggle : dividerTarget;
 
   // Enforce deterministic priority order in DOM (Home -> Movies -> Shows -> Oscars -> Discover -> Collections -> Live TV) only when out of order
   const navSet = new Set(navTabs.map(t => t.el));
@@ -2653,7 +2666,7 @@ function syncHeaderNavPriority(api = window.ApiClient) {
     if (u.el.getAttribute('data-fx-header-overflowed') !== 'false') u.el.setAttribute('data-fx-header-overflowed', 'false');
   }
   if (separator) {
-    const wantSep = visibleTabs.length > 0 && utilities.length > 0 ? 'false' : 'true';
+    const wantSep = (visibleTabs.length > 0 || overflowTabs.length > 0) && utilities.length > 0 ? 'false' : 'true';
     if (separator.getAttribute('data-fx-header-overflowed') !== wantSep) separator.setAttribute('data-fx-header-overflowed', wantSep);
   }
   proxy._fxOverflowTabs = overflowTabs.map(t => t.el);

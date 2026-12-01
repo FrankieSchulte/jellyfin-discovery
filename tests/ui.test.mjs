@@ -2672,6 +2672,20 @@ test('v0.7.3 deterministic priority header overflow drops Live TV -> Collections
   assert.ok(v078Style.includes('[data-sleekfin-header="modern"] > [data-sleekfin-header-toolbar]{\n    pointer-events:none!important;'), 'Disables pointer-events on empty top toolbar strip on <= 899px so mobile search input stays clickable');
   assert.ok(v078Style.includes('html[data-fx-bottom-nav="true"] #app-user-menu:not([aria-hidden="true"]):not(.MuiModal-hidden) .sleekfin-menu-popup'), 'CSS anchors bottom-nav profile dropdown upward above nav bar');
 
+  // v0.7.9: Overflow arrow sits immediately to the LEFT of the vertical bar divider, and jellyfin:back is hidden from the nav bar
+  const sep = proxy.querySelector('[data-sleekfin-header-separator]');
+  assert.equal(toggle.nextElementSibling, sep, 'Overflow arrow sits immediately to the left of the vertical bar divider');
+  const navBackBtn = document.createElement('button');
+  navBackBtn.type = 'button';
+  navBackBtn.setAttribute('data-sleekfin-header-proxy-item', 'jellyfin:back');
+  navBackBtn.setAttribute('aria-label', 'Back');
+  navBackBtn.getBoundingClientRect = () => ({ width: 34, height: 32, left: 0, right: 34, top: 744, bottom: 776 });
+  proxy.prepend(navBackBtn);
+  triggerResize(560);
+  assert.equal(navBackBtn.getAttribute('data-fx-header-overflowed'), 'true', 'Hides jellyfin:back from floating nav bar');
+  assert.ok(v078Style.includes('[data-sleekfin-header-proxy] > button:is([data-sleekfin-header-proxy-item="jellyfin:back"]'), 'CSS permanently suppresses Back button inside floating nav bar');
+  navBackBtn.remove();
+
   // Non-scrollable Oscars category centers & hides arrows; scrollable Oscars category stays left-aligned with arrows
   location.hash = '#/home?fxOscars=1';
   (listeners.get('hashchange') || []).forEach(fn => fn());

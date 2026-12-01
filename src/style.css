@@ -5644,6 +5644,11 @@ html.layout-tv .fx-oscars-heading-btn:focus-visible{
 }
 
 /* 17. Deterministic Priority-Ordered Header Overflow & Dropdown Menu */
+[data-sleekfin-header-proxy] > button:is([data-sleekfin-header-proxy-item="jellyfin:back"],[aria-label="Back" i],[title="Back" i]),
+html.sleekfin-header-mounted [data-sleekfin-header-proxy] > button:is([data-sleekfin-header-proxy-item="jellyfin:back"],[aria-label="Back" i],[title="Back" i]),
+[data-sleekfin-header-overflow-drawer] [data-sleekfin-header-overflow-item="jellyfin:back"]{
+  display:none!important;
+}
 html[data-fx-header-managed="true"] [data-sleekfin-header-proxy] > [data-fx-header-overflowed="false"]:not([data-fx-leaving-hidden="true"]),
 html.sleekfin-header-mounted[data-fx-header-managed="true"] [data-sleekfin-header-proxy] > [data-fx-header-overflowed="false"]:not([data-fx-leaving-hidden="true"]){
   display:inline-flex!important;

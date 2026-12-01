@@ -1,4 +1,4 @@
-/* FazFort Discovery 0.7.8 — paste this entire file into one non-module JS Injector script. */
+/* FazFort Discovery 0.7.9 — paste this entire file into one non-module JS Injector script. */
 (() => {
   (() => {
     "use strict";
@@ -9867,6 +9867,11 @@ html.layout-tv .fx-oscars-heading-btn:focus-visible{
 }
 
 /* 17. Deterministic Priority-Ordered Header Overflow & Dropdown Menu */
+[data-sleekfin-header-proxy] > button:is([data-sleekfin-header-proxy-item="jellyfin:back"],[aria-label="Back" i],[title="Back" i]),
+html.sleekfin-header-mounted [data-sleekfin-header-proxy] > button:is([data-sleekfin-header-proxy-item="jellyfin:back"],[aria-label="Back" i],[title="Back" i]),
+[data-sleekfin-header-overflow-drawer] [data-sleekfin-header-overflow-item="jellyfin:back"]{
+  display:none!important;
+}
 html[data-fx-header-managed="true"] [data-sleekfin-header-proxy] > [data-fx-header-overflowed="false"]:not([data-fx-leaving-hidden="true"]),
 html.sleekfin-header-mounted[data-fx-header-managed="true"] [data-sleekfin-header-proxy] > [data-fx-header-overflowed="false"]:not([data-fx-leaving-hidden="true"]){
   display:inline-flex!important;
@@ -12989,7 +12994,7 @@ html[data-fx-oscars="true"] .fx-header-overflow-menu{
     }
     function bootDiscovery(DEFAULT_CONFIG2, DISCOVERY_CSS2) {
       var _a, _b, _c, _d, _e;
-      const VERSION = "0.7.8";
+      const VERSION = "0.7.9";
       if (((_a = window.FazFortDiscovery) == null ? void 0 : _a.version) === VERSION) return;
       (_c = (_b = window.FazFortDiscovery) == null ? void 0 : _b.stop) == null ? void 0 : _c.call(_b);
       (_e = (_d = window.FazFortHomeFeed) == null ? void 0 : _d.stop) == null ? void 0 : _e.call(_d);
@@ -15535,7 +15540,7 @@ html[data-fx-oscars="true"] .fx-header-overflow-menu{
         sleekfinHeaderOrderState.pending = req;
       }
       function classifyHeaderProxyItem(el) {
-        var _a2;
+        var _a2, _b2, _c2;
         if (!el || el.nodeType !== 1) return null;
         if (el.hasAttribute("data-sleekfin-header-overflow-toggle") || el.hasAttribute("data-fx-mobile-search")) return null;
         if (el.getAttribute("data-fx-leaving-hidden") === "true" || el.style.display === "none") return null;
@@ -15544,7 +15549,10 @@ html[data-fx-oscars="true"] .fx-header-overflow-menu{
         const key = (el.getAttribute("data-sleekfin-header-proxy-item") || "").toLowerCase();
         const labelNode = (_a2 = el.querySelector) == null ? void 0 : _a2.call(el, "[data-sleekfin-header-source-label]");
         const lbl = ((labelNode == null ? void 0 : labelNode.textContent) || el.getAttribute("aria-label") || el.getAttribute("title") || el.textContent || "").trim().toLowerCase();
-        if (key === "jellyfin:search" || key === "jellyfin:user-menu" || key === "jellyfin:syncplay" || key === "jellyfin:cast" || key === "jellyfin:back") {
+        if (key === "jellyfin:back" || lbl === "back" || ((_c2 = (_b2 = el.classList) == null ? void 0 : _b2.contains) == null ? void 0 : _c2.call(_b2, "headerBackButton"))) {
+          return { kind: "hidden", key, el };
+        }
+        if (key === "jellyfin:search" || key === "jellyfin:user-menu" || key === "jellyfin:syncplay" || key === "jellyfin:cast") {
           const uRank = key === "jellyfin:search" ? 10 : key === "jellyfin:user-menu" ? 20 : 5;
           return { kind: "utility", key, rank: uRank, el };
         }
@@ -15655,13 +15663,18 @@ html[data-fx-oscars="true"] .fx-header-overflow-menu{
         fetchSleekfinHeaderOrder(api);
         const navTabs = [];
         const utilities = [];
+        const hiddenItems = [];
         let separator = null;
         for (const child of [...proxy.children]) {
           const info = classifyHeaderProxyItem(child);
           if (!info) continue;
           if (info.kind === "tab") navTabs.push(info);
           else if (info.kind === "utility") utilities.push(info);
+          else if (info.kind === "hidden") hiddenItems.push(info);
           else if (info.kind === "separator") separator = info.el;
+        }
+        for (const h of hiddenItems) {
+          if (h.el.getAttribute("data-fx-header-overflowed") !== "true") h.el.setAttribute("data-fx-header-overflowed", "true");
         }
         if (!navTabs.length) return;
         const customOrder = Array.isArray(sleekfinHeaderOrderState.itemOrder) ? sleekfinHeaderOrderState.itemOrder : [];
@@ -15678,7 +15691,11 @@ html[data-fx-oscars="true"] .fx-header-overflow-menu{
           navTabs.sort((a, b) => a.rank - b.rank);
         }
         const overflowToggle = proxy.querySelector("[data-sleekfin-header-overflow-toggle]");
-        const firstRight = separator || ((_e2 = utilities[0]) == null ? void 0 : _e2.el) || overflowToggle || null;
+        const dividerTarget = separator || ((_e2 = utilities[0]) == null ? void 0 : _e2.el) || null;
+        if (overflowToggle && dividerTarget && dividerTarget.parentNode === proxy && overflowToggle.nextElementSibling !== dividerTarget) {
+          proxy.insertBefore(overflowToggle, dividerTarget);
+        }
+        const firstRight = overflowToggle && overflowToggle.parentNode === proxy ? overflowToggle : dividerTarget;
         const navSet = new Set(navTabs.map((t) => t.el));
         const currentSeq = [...proxy.children].filter((c) => navSet.has(c));
         const needsReorder = currentSeq.length !== navTabs.length || navTabs.some((t, i) => currentSeq[i] !== t.el);
@@ -15753,7 +15770,7 @@ html[data-fx-oscars="true"] .fx-header-overflow-menu{
           if (u.el.getAttribute("data-fx-header-overflowed") !== "false") u.el.setAttribute("data-fx-header-overflowed", "false");
         }
         if (separator) {
-          const wantSep = visibleTabs.length > 0 && utilities.length > 0 ? "false" : "true";
+          const wantSep = (visibleTabs.length > 0 || overflowTabs.length > 0) && utilities.length > 0 ? "false" : "true";
           if (separator.getAttribute("data-fx-header-overflowed") !== wantSep) separator.setAttribute("data-fx-header-overflowed", wantSep);
         }
         proxy._fxOverflowTabs = overflowTabs.map((t) => t.el);
